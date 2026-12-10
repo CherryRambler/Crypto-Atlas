@@ -4,17 +4,17 @@ import { formatDistanceToNowStrict } from 'date-fns'
 import { useStatusStore, getConnectionState } from '@/store/statusStore'
 
 const STATES = {
-  connecting: { label: 'Connecting', long: 'Connecting to market data…', dot: 'bg-slate-400', text: 'text-slate-400', bg: 'bg-slate-500/10', ping: false },
-  live:       { label: 'LIVE',       long: 'Live market data',           dot: 'bg-emerald-500', text: 'text-emerald-500', bg: 'bg-emerald-500/10', ping: true },
-  stale:      { label: 'DELAYED',    long: 'Market data is delayed',     dot: 'bg-amber-500', text: 'text-amber-500', bg: 'bg-amber-500/10', ping: false },
-  offline:    { label: 'OFFLINE',    long: 'Cannot reach market data',   dot: 'bg-rose-500', text: 'text-rose-500', bg: 'bg-rose-500/10', ping: false },
+  connecting: { label: 'CONNECTING', long: 'Connecting to market data', bg: 'bg-white', ping: false },
+  live: { label: 'LIVE', long: 'Live market data', bg: 'bg-brut-mint', ping: true },
+  stale: { label: 'DELAYED', long: 'Market data is delayed', bg: 'bg-brut-yellow', ping: false },
+  offline: { label: 'OFFLINE', long: 'Cannot reach market data', bg: 'bg-brut-pink', ping: false },
 }
 
 /**
  * Connection badge driven by real request results (see statusStore):
- * green LIVE only while recent data loaded successfully.
+ * LIVE only while recent data loaded successfully.
  */
-export default function LiveBadge({ variant = 'compact', className }) {
+export default function LiveBadge({ className }) {
   const lastSuccessAt = useStatusStore((s) => s.lastSuccessAt)
   const lastErrorAt = useStatusStore((s) => s.lastErrorAt)
 
@@ -32,21 +32,21 @@ export default function LiveBadge({ variant = 'compact', className }) {
     : 'No data loaded yet'
 
   return (
-    <div
-      className={clsx('items-center gap-2 rounded-full px-3 py-1.5', cfg.bg, className)}
-      title={`${cfg.long}. ${updated}.`}
+    <span
       role="status"
+      title={`${cfg.long}. ${updated}.`}
       aria-label={`${cfg.long}. ${updated}.`}
+      className={clsx(
+        'flex items-center gap-2 border-3 border-ink px-3 py-1.5 font-mono text-xs font-bold',
+        cfg.bg,
+        className
+      )}
     >
-      <span className="relative flex h-2 w-2">
-        {cfg.ping && (
-          <span className={clsx('absolute inline-flex h-full w-full animate-ping rounded-full opacity-75', cfg.dot)} />
-        )}
-        <span className={clsx('relative inline-flex h-2 w-2 rounded-full', cfg.dot)} />
+      <span className="relative flex h-2.5 w-2.5">
+        {cfg.ping && <span className="absolute inline-flex h-full w-full animate-ping bg-ink opacity-60" />}
+        <span className="relative inline-flex h-2.5 w-2.5 bg-ink" />
       </span>
-      <span className={clsx('text-xs font-semibold', cfg.text)}>
-        {variant === 'long' ? cfg.long : cfg.label}
-      </span>
-    </div>
+      {cfg.label}
+    </span>
   )
 }

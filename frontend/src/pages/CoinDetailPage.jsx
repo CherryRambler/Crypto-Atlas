@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { ArrowLeft, TrendingUp, TrendingDown, Bell } from 'lucide-react'
+import { ArrowLeft, Bell, X } from 'lucide-react'
 import clsx from 'clsx'
 import { useCoin } from '@/hooks/useCoin'
 import PriceChart from '@/components/coin/PriceChart'
@@ -22,14 +22,14 @@ function formatCurrency(value) {
 function CoinHeaderSkeleton() {
   return (
     <div className="flex items-center gap-4">
-      <div className="skeleton h-14 w-14 rounded-full" />
+      <div className="skeleton h-16 w-16 rounded-full" />
       <div className="space-y-2">
-        <div className="skeleton h-6 w-32 rounded" />
-        <div className="skeleton h-4 w-20 rounded" />
+        <div className="skeleton h-8 w-40" />
+        <div className="skeleton h-4 w-24" />
       </div>
-      <div className="ml-auto space-y-2 text-right">
-        <div className="skeleton h-8 w-36 rounded" />
-        <div className="skeleton h-5 w-20 rounded" />
+      <div className="ml-auto space-y-2">
+        <div className="skeleton h-10 w-44" />
+        <div className="skeleton h-5 w-24" />
       </div>
     </div>
   )
@@ -52,11 +52,11 @@ export default function CoinDetailPage() {
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-center">
-        <p className="mb-3 text-lg text-atlas-red">Failed to load coin data</p>
-        <p className="mb-6 text-sm text-atlas-sub">{error}</p>
-        <button onClick={() => navigate(-1)} className="atlas-btn atlas-btn-ghost">
-          <ArrowLeft className="h-4 w-4" /> Go back
+      <div className="mx-auto max-w-lg border-3 border-ink bg-brut-pink p-8 text-center shadow-brut-lg">
+        <p className="mb-2 text-2xl font-bold uppercase">Failed to load coin data</p>
+        <p className="mb-6 font-mono text-sm">{error}</p>
+        <button onClick={() => navigate(-1)} className="atlas-btn">
+          <ArrowLeft className="h-4 w-4" strokeWidth={2.5} /> Go back
         </button>
       </div>
     )
@@ -65,88 +65,70 @@ export default function CoinDetailPage() {
   const isPositive = coin?.change_24h >= 0
 
   return (
-    <div className="animate-slide-up space-y-6">
-      <button
-        onClick={() => navigate(-1)}
-        className="flex items-center gap-2 text-sm text-atlas-sub transition-colors hover:text-atlas-text"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Back to Market
+    <div className="animate-slide-up space-y-8">
+      <button onClick={() => navigate(-1)} className="atlas-btn py-2 text-xs">
+        <ArrowLeft className="h-4 w-4" strokeWidth={2.5} />
+        Back to market
       </button>
 
-      <div className="atlas-card p-5">
+      <div className="border-3 border-ink bg-white p-6 shadow-brut-lg">
         {loading ? (
           <CoinHeaderSkeleton />
         ) : coin ? (
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-6">
+            <div className="flex items-center gap-4">
               <img
                 src={coin.logo}
-                alt={coin.name}
-                className="h-14 w-14 rounded-full bg-atlas-muted"
+                alt=""
+                className="h-16 w-16 rounded-full border-3 border-ink bg-white"
                 onError={(event) => {
                   event.currentTarget.style.display = 'none'
                 }}
               />
               <div>
-                <div className="flex items-center gap-2">
-                  <h1
-                    className="text-xl font-bold text-atlas-text"
-                    style={{ fontFamily: 'Syne, sans-serif' }}
-                  >
-                    {coin.name}
-                  </h1>
-                  {coin.trending && (
-                    <span className="rounded border border-atlas-amber/20 bg-atlas-amber/10 px-2 py-0.5 text-[10px] font-medium text-atlas-amber">
-                      TRENDING
-                    </span>
-                  )}
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="text-4xl font-bold uppercase tracking-tighter">{coin.name}</h1>
+                  {coin.trending && <span className="brut-tag bg-brut-yellow">Trending</span>}
                 </div>
-                <span className="font-mono text-sm text-atlas-sub">
-                  #{coin.rank} · {coin.symbol}
+                <span className="font-mono text-sm">
+                  #{coin.rank} / {coin.symbol}
                 </span>
               </div>
             </div>
 
             <div className="ml-auto text-right">
-              <p className="font-mono text-2xl font-bold text-atlas-text">
-                {formatCurrency(coin.price)}
-              </p>
+              <p className="font-mono text-3xl font-bold tabular-nums">{formatCurrency(coin.price)}</p>
               <span
                 className={clsx(
-                  'inline-flex items-center gap-1 text-sm font-medium',
-                  isPositive ? 'text-atlas-green' : 'text-atlas-red'
+                  'change-pill mt-1',
+                  isPositive ? 'change-pill-positive' : 'change-pill-negative'
                 )}
               >
-                {isPositive ? (
-                  <TrendingUp className="h-4 w-4" />
-                ) : (
-                  <TrendingDown className="h-4 w-4" />
-                )}
-                {isPositive ? '+' : ''}
-                {coin.change_24h?.toFixed(2)}% (24h)
+                {isPositive ? '▲ +' : '▼ '}
+                {coin.change_24h?.toFixed(2)}% 24H
               </span>
             </div>
 
             <button
               onClick={() => setAlertsOpen((current) => !current)}
-              className={clsx('atlas-btn', alertsOpen ? 'atlas-btn-ghost' : 'atlas-btn-primary')}
+              aria-expanded={alertsOpen}
+              className={clsx('atlas-btn', alertsOpen ? 'atlas-btn-dark' : 'atlas-btn-primary')}
             >
-              <Bell className="h-4 w-4" />
-              Set Alert
+              {alertsOpen ? <X className="h-4 w-4" strokeWidth={2.5} /> : <Bell className="h-4 w-4" strokeWidth={2.5} />}
+              {alertsOpen ? 'Close' : 'Set alert'}
             </button>
           </div>
         ) : null}
       </div>
 
       {alertsOpen && coin && (
-        <div className="atlas-card animate-slide-up p-5">
+        <div className="animate-slide-up">
           <AlertPanel preselectedCoin={coin} />
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-3">
+        <div className="min-w-0 space-y-8 lg:col-span-2">
           <PriceChart
             chartData={coin?.chartData || []}
             timeframe={timeframe}

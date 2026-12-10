@@ -15,29 +15,29 @@ function Toast({ alert, onDismiss }) {
   return (
     <div
       role="status"
-      className="animate-slide-up flex w-80 items-start gap-3 rounded-xl border border-atlas-accent/30 bg-atlas-surface/95 p-4 shadow-2xl backdrop-blur-xl"
+      className="animate-slide-up flex w-80 items-start gap-3 border-3 border-ink bg-brut-yellow p-4 shadow-brut"
     >
-      <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-atlas-accent/15 text-atlas-accent">
-        <BellRing className="h-4 w-4" />
+      <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center border-2 border-ink bg-white">
+        <BellRing className="h-5 w-5" strokeWidth={2.5} />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-atlas-text">Alert triggered</p>
-        <p className="mt-0.5 text-xs text-atlas-sub">{describeAlert(alert)}</p>
+        <p className="font-bold uppercase">Alert triggered</p>
+        <p className="mt-0.5 text-sm font-medium">{describeAlert(alert)}</p>
         {alert.triggeredPrice != null && (
-          <p className="mt-1 font-mono text-xs text-atlas-text">
+          <p className="mt-1 font-mono text-xs font-bold">
             Price: ${alert.triggeredPrice.toLocaleString(undefined, { maximumFractionDigits: 6 })}
           </p>
         )}
         <Link
           to={`/coin/${alert.coinId}`}
           onClick={onClose}
-          className="mt-2 inline-block text-xs font-medium text-atlas-accent hover:underline"
+          className="mt-2 inline-block font-mono text-xs font-bold uppercase underline decoration-2 underline-offset-4"
         >
           View {alert.coinSymbol}
         </Link>
       </div>
-      <button onClick={onClose} aria-label="Dismiss" className="text-atlas-sub hover:text-atlas-text">
-        <X className="h-4 w-4" />
+      <button type="button" onClick={onClose} aria-label="Dismiss">
+        <X className="h-4 w-4" strokeWidth={3} />
       </button>
     </div>
   )

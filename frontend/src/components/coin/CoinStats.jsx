@@ -1,14 +1,6 @@
 import clsx from 'clsx'
-import { TrendingUp, TrendingDown, DollarSign, Activity, Coins, Trophy, Layers } from 'lucide-react'
 
-const STAT_ICONS = {
-  'Market Cap': DollarSign,
-  Volume: Activity,
-  'Circulating Supply': Coins,
-  '24h Change': TrendingUp,
-  ATH: Trophy,
-  FDV: Layers,
-}
+const STAT_COLORS = ['bg-white', 'bg-brut-sky', 'bg-white', 'bg-brut-lilac', 'bg-white', 'bg-brut-yellow']
 
 function formatCurrency(value, compact = false) {
   if (value === null || value === undefined) return '--'
@@ -36,67 +28,23 @@ function formatNumber(value) {
   return value.toLocaleString()
 }
 
-function StatLabel({ label }) {
-  const Icon = STAT_ICONS[label]
-
-  return (
-    <div className="flex items-center gap-2">
-      {Icon && <Icon className="h-3.5 w-3.5 text-atlas-sub/60" />}
-      <span className="text-xs font-medium uppercase tracking-wider text-atlas-sub">
-        {label}
-      </span>
-    </div>
-  )
-}
-
 function StatCard({ label, value, highlight, index }) {
-  const highlightStyles = {
-    green: 'text-emerald-500 dark:text-emerald-400',
-    red: 'text-rose-500 dark:text-rose-400',
-    neutral: 'text-atlas-text',
-  }
+  const bg =
+    highlight === 'green' ? 'bg-brut-mint' : highlight === 'red' ? 'bg-brut-pink' : STAT_COLORS[index % STAT_COLORS.length]
 
   return (
-    <div
-      className={clsx(
-        'group relative overflow-hidden rounded-2xl border border-atlas-border/30',
-        'bg-gradient-to-br from-atlas-surface via-atlas-surface to-atlas-surface/80',
-        'p-5 transition-all duration-300 ease-out',
-        'hover:-translate-y-0.5 hover:border-atlas-accent/20 hover:shadow-lg hover:shadow-atlas-accent/5'
-      )}
-      style={{ animationDelay: `${index * 50}ms` }}
-    >
-      <div className="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-atlas-accent/5 blur-2xl transition-all duration-500 group-hover:scale-150 group-hover:bg-atlas-accent/10" />
-
-      <div className="relative flex flex-col gap-3">
-        <StatLabel label={label} />
-
-        <div className="flex items-baseline gap-2">
-          <span
-            className={clsx(
-              'font-mono text-lg font-semibold tracking-tight tabular-nums transition-colors duration-200',
-              highlightStyles[highlight || 'neutral']
-            )}
-          >
-            {value}
-          </span>
-
-          {highlight === 'green' && <TrendingUp className="h-4 w-4 text-emerald-500" />}
-          {highlight === 'red' && <TrendingDown className="h-4 w-4 text-rose-500" />}
-        </div>
-      </div>
+    <div className={clsx('border-3 border-ink p-4 shadow-brut', bg)}>
+      <div className="font-mono text-xs font-bold uppercase">{label}</div>
+      <div className="mt-2 truncate text-xl font-bold tabular-nums tracking-tight">{value}</div>
     </div>
   )
 }
 
 function StatSkeleton() {
   return (
-    <div className="rounded-2xl border border-atlas-border/30 bg-atlas-surface p-5">
-      <div className="mb-3 flex items-center gap-2">
-        <div className="skeleton h-4 w-4 rounded-full" />
-        <div className="skeleton h-3 w-20 rounded-md" />
-      </div>
-      <div className="skeleton h-6 w-28 rounded-lg" />
+    <div className="border-3 border-ink bg-white p-4 shadow-brut">
+      <div className="skeleton mb-3 h-3 w-20" />
+      <div className="skeleton h-6 w-28" />
     </div>
   )
 }
@@ -104,7 +52,7 @@ function StatSkeleton() {
 export default function CoinStats({ coin, loading }) {
   if (loading) {
     return (
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:gap-5">
+      <div className="grid grid-cols-2 gap-5 sm:grid-cols-3">
         {Array.from({ length: 6 }).map((_, index) => (
           <StatSkeleton key={index} />
         ))}
@@ -116,9 +64,9 @@ export default function CoinStats({ coin, loading }) {
 
   const stats = [
     { label: 'Market Cap', value: formatCurrency(coin.market_cap, true) },
-    { label: 'Volume', value: formatCurrency(coin.volume, true) },
+    { label: 'Volume 24h', value: formatCurrency(coin.volume, true) },
     {
-      label: 'Circulating Supply',
+      label: 'Circulating',
       value: `${formatNumber(coin.circulating_supply)} ${coin.symbol}`,
     },
     {
@@ -126,12 +74,12 @@ export default function CoinStats({ coin, loading }) {
       value: `${coin.change_24h >= 0 ? '+' : ''}${coin.change_24h?.toFixed(2)}%`,
       highlight: coin.change_24h >= 0 ? 'green' : 'red',
     },
-    { label: 'ATH', value: formatCurrency(coin.ath) },
+    { label: 'All-time high', value: formatCurrency(coin.ath) },
     { label: 'FDV', value: formatCurrency(coin.fdv, true) },
   ]
 
   return (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:gap-5">
+    <div className="grid grid-cols-2 gap-5 sm:grid-cols-3">
       {stats.map((stat, index) => (
         <StatCard key={stat.label} {...stat} index={index} />
       ))}

@@ -1,34 +1,52 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
-  darkMode: 'class',
   theme: {
     extend: {
       fontFamily: {
-        display: ['Syne', 'sans-serif'],
-        body: ['DM Sans', 'sans-serif'],
-        mono: ['JetBrains Mono', 'monospace'],
+        display: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+        body: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+        mono: ['"Space Mono"', 'ui-monospace', 'monospace'],
       },
       colors: {
-        atlas: {
-          bg: '#080B12',
-          surface: '#0E1420',
-          card: '#121824',
-          border: '#1E2535',
-          muted: '#2A3447',
-          accent: '#4F7BF7',
-          accentDim: '#1E2E5C',
-          green: '#22D3A0',
-          red: '#F75757',
-          amber: '#F7B955',
-          text: '#E8EDF8',
-          sub: '#8A97B0',
+        // Neo-brutalist palette
+        ink: '#000000',
+        paper: '#F0F0EC',
+        brut: {
+          yellow: '#FFE14D',
+          mint: '#7CF29C',
+          pink: '#FF8FB8',
+          sky: '#8FB8FF',
+          lilac: '#C8B6FF',
         },
+        // Legacy "atlas" names, remapped to the new theme
+        atlas: {
+          bg: '#F0F0EC',
+          surface: '#FFFFFF',
+          card: '#FFFFFF',
+          border: '#000000',
+          muted: '#E4E4DE',
+          accent: '#000000',
+          accentDim: '#FFE14D',
+          green: '#0A7D3B',
+          red: '#C4123F',
+          amber: '#8A5A00',
+          text: '#000000',
+          sub: '#3D3D3D',
+        },
+      },
+      borderWidth: {
+        3: '3px',
+      },
+      boxShadow: {
+        'brut-sm': '3px 3px 0 0 #000',
+        brut: '6px 6px 0 0 #000',
+        'brut-lg': '8px 8px 0 0 #000',
+        'brut-none': '0 0 0 0 #000',
       },
       animation: {
         'fade-in': 'fadeIn 0.3s ease-out',
         'slide-up': 'slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
-        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
         shimmer: 'shimmer 1.5s infinite',
       },
       keyframes: {
