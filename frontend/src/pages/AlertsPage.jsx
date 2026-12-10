@@ -5,30 +5,29 @@ export default function AlertsPage() {
   return (
     <div className="animate-slide-up space-y-8">
       <div>
-        <h1
-          className="mb-1 text-2xl font-bold text-atlas-text"
-          style={{ fontFamily: 'Syne, sans-serif' }}
-        >
-          Price Alerts
+        <h1 className="text-5xl font-bold uppercase leading-[0.95] tracking-tighter sm:text-6xl">
+          Price alerts
         </h1>
-        <p className="text-sm text-atlas-sub">
+        <p className="mt-3 max-w-xl text-lg font-medium">
           Get notified when a coin hits your target price or percentage change.
         </p>
       </div>
 
-      <div className="flex items-start gap-3 rounded-xl border border-atlas-accent/20 bg-atlas-accentDim/40 px-4 py-3">
-        <Shield className="mt-0.5 h-4 w-4 flex-shrink-0 text-atlas-accent" />
-        <div className="text-xs leading-relaxed text-atlas-sub">
-          <strong className="text-atlas-text">How alerts work: </strong>
-          Alerts are synchronized with our backend server. You will receive
-          notifications via the dashboard when your target conditions are met.
-        </div>
-      </div>
-
-      <div className="max-w-lg">
-        <div className="atlas-card p-6">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-3">
+        <div className="lg:col-span-2">
           <AlertPanel />
         </div>
+
+        <aside className="border-3 border-ink bg-brut-sky p-5 shadow-brut-lg">
+          <div className="mb-2 flex items-center gap-2 font-mono text-sm font-bold uppercase">
+            <Shield className="h-4 w-4" strokeWidth={2.5} />
+            How alerts work
+          </div>
+          <p className="font-medium leading-relaxed">
+            Alerts are synchronized with our backend server. You will receive notifications via the
+            dashboard when your target conditions are met.
+          </p>
+        </aside>
       </div>
     </div>
   )
