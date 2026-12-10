@@ -18,10 +18,11 @@ app.use(
   cors({
     origin: process.env.CORS_ORIGIN || 'http://localhost:5173',
     methods: ['GET', 'POST', 'DELETE'],
-    allowedHeaders: ['Content-Type'],
+    // X-Client-Id identifies which browser owns an alert (see routes/alerts.js)
+    allowedHeaders: ['Content-Type', 'X-Client-Id'],
   })
 )
-app.use(express.json())
+app.use(express.json({ limit: '10kb' }))
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'))
 
 // ── Rate limiting ──────────────────────────────────────────────────────────

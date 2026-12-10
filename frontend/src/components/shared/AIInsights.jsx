@@ -135,6 +135,52 @@ function InsightCard({ title, content, icon: Icon, delay = 0 }) {
   )
 }
 
+function fmtUsd(v) {
+  if (v == null) return '--'
+  return `$${v.toLocaleString(undefined, { maximumSignificantDigits: 6 })}`
+}
+
+function IndicatorGrid({ insights }) {
+  const { indicators, riskLevel, score } = insights
+  const rsiValue = indicators.rsi14
+  const items = [
+    {
+      label: 'RSI (14)',
+      value: rsiValue == null ? '--' : rsiValue.toFixed(0),
+      hint: rsiValue == null ? '' : rsiValue >= 70 ? 'Overbought' : rsiValue <= 30 ? 'Oversold' : 'Neutral',
+    },
+    { label: '20-day avg', value: fmtUsd(indicators.sma20) },
+    { label: '50-day avg', value: fmtUsd(indicators.sma50) },
+    {
+      label: 'Volatility (30d)',
+      value: indicators.volatility30d == null ? '--' : `${indicators.volatility30d.toFixed(0)}%`,
+      hint: riskLevel && riskLevel !== 'unknown' ? `${riskLevel} risk` : '',
+    },
+  ]
+
+  return (
+    <div className="relative mt-4">
+      <div className="mb-2 flex items-center justify-between">
+        <h4 className="text-xs font-semibold uppercase tracking-wider text-atlas-sub">Key indicators</h4>
+        {typeof score === 'number' && (
+          <span className="font-mono text-xs text-atlas-sub">
+            Signal score {score >= 0 ? '+' : ''}{score}
+          </span>
+        )}
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        {items.map((item) => (
+          <div key={item.label} className="rounded-lg bg-atlas-muted/30 px-3 py-2">
+            <p className="text-[11px] text-atlas-sub">{item.label}</p>
+            <p className="font-mono text-sm font-medium text-atlas-text">{item.value}</p>
+            {item.hint && <p className="text-[10px] capitalize text-atlas-sub/70">{item.hint}</p>}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export default function AIInsights({ insights, loading, coinName }) {
   if (loading) {
     return (
@@ -191,8 +237,8 @@ export default function AIInsights({ insights, loading, coinName }) {
             <span className="absolute -right-0.5 -top-0.5 flex h-2.5 w-2.5 rounded-full bg-atlas-accent" />
           </div>
           <div>
-            <span className="block text-sm font-semibold text-atlas-text">AI Insights</span>
-            <span className="text-xs text-atlas-sub/60">Powered by market intelligence</span>
+            <span className="block text-sm font-semibold text-atlas-text">Market Insights</span>
+            <span className="text-xs text-atlas-sub/60">Rule-based analysis of price, trend &amp; volatility</span>
           </div>
         </div>
         
@@ -229,11 +275,14 @@ export default function AIInsights({ insights, loading, coinName }) {
         )}
       </div>
 
+      {/* Key indicators computed by the backend */}
+      {insights.indicators && <IndicatorGrid insights={insights} />}
+
       {/* Footer */}
       <div className="relative mt-5 flex items-center gap-2 rounded-lg bg-atlas-muted/30 px-3 py-2.5">
         <AlertTriangle className="h-3.5 w-3.5 flex-shrink-0 text-atlas-sub/40" />
         <p className="text-[11px] leading-relaxed text-atlas-sub/50">
-          AI-generated insights are for informational purposes only. Not financial advice. Always DYOR.
+          Automated, rule-based analysis for informational purposes only. Not financial advice. Always DYOR.
         </p>
       </div>
     </div>

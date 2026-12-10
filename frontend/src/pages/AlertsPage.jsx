@@ -20,8 +20,10 @@ export default function AlertsPage() {
         <Shield className="mt-0.5 h-4 w-4 flex-shrink-0 text-atlas-accent" />
         <div className="text-xs leading-relaxed text-atlas-sub">
           <strong className="text-atlas-text">How alerts work: </strong>
-          Alerts are synchronized with our backend server. You will receive
-          notifications via the dashboard when your target conditions are met.
+          Alerts are saved on our server and checked against live prices every
+          minute, even when this page is closed. When one triggers you get a
+          pop-up in the app and, if you allow it, a browser notification.
+          Alerts belong to this browser only.
         </div>
       </div>
 

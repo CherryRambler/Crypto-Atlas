@@ -11,9 +11,12 @@ import {
   Percent,
   DollarSign,
   CheckCircle2,
-  Loader2
+  Loader2,
+  BellRing,
+  RotateCcw,
 } from 'lucide-react'
 import { useAlerts } from '@/hooks/useAlerts'
+import { requestNotificationPermission } from '@/store/alertStore'
 import { useMarketStore } from '@/store/marketStore'
 import clsx from 'clsx'
 
@@ -58,7 +61,7 @@ function EmptyAlerts() {
   )
 }
 
-function AlertRow({ alert, onDelete, index }) {
+function AlertRow({ alert, onDelete, onRearm, index }) {
   const typeConfig = ALERT_TYPES.find((type) => type.value === alert.type) || ALERT_TYPES[0]
   const TypeIcon = typeConfig.icon
   const isPriceAlert = alert.type.startsWith('price')
@@ -110,14 +113,36 @@ function AlertRow({ alert, onDelete, index }) {
           </span>
         </div>
         
-        <div className="flex items-center gap-1.5 text-sm text-atlas-sub">
+        <div className="flex flex-wrap items-center gap-1.5 text-sm text-atlas-sub">
           <span className="font-mono font-medium text-atlas-text">
             {isPriceAlert ? '$' : ''}{alert.value}{isPriceAlert ? '' : '%'}
           </span>
           <span className="text-atlas-sub/50">•</span>
-          <span className="text-xs">Target set</span>
+          {alert.triggered ? (
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-atlas-accent">
+              <BellRing className="h-3 w-3" />
+              Triggered
+              {alert.triggeredPrice != null &&
+                ` at $${alert.triggeredPrice.toLocaleString(undefined, { maximumFractionDigits: 6 })}`}
+              {alert.triggeredAt && ` · ${new Date(alert.triggeredAt).toLocaleString()}`}
+            </span>
+          ) : (
+            <span className="text-xs">Watching</span>
+          )}
         </div>
       </div>
+
+      {/* Re-arm button for triggered alerts */}
+      {alert.triggered && (
+        <button
+          onClick={() => onRearm(alert.id)}
+          className="flex h-8 w-8 items-center justify-center rounded-lg text-atlas-sub/60 transition-all duration-200 hover:bg-atlas-accent/10 hover:text-atlas-accent"
+          aria-label="Watch this alert again"
+          title="Watch again"
+        >
+          <RotateCcw className="h-4 w-4" />
+        </button>
+      )}
 
       {/* Delete Button */}
       <button
@@ -154,8 +179,15 @@ function SuccessToast({ message, onClose }) {
 }
 
 export default function AlertPanel({ preselectedCoin = null }) {
-  const { alerts, loading, error, addAlert, removeAlert, clearError } = useAlerts()
+  const { alerts, loading, error, addAlert, removeAlert, rearmAlert, clearError } = useAlerts()
   const coins = useMarketStore((state) => state.coins)
+  const loadMarket = useMarketStore((state) => state.loadMarket)
+
+  // The coin dropdown needs the market list; it is only loaded by the
+  // dashboard, so load it here when the user opens /alerts directly.
+  useEffect(() => {
+    if (coins.length === 0) loadMarket()
+  }, [coins.length, loadMarket])
   const [form, setForm] = useState({
     coinId: preselectedCoin?.id || '',
     coinSymbol: preselectedCoin?.symbol || '',
@@ -180,10 +212,15 @@ export default function AlertPanel({ preselectedCoin = null }) {
     if (!form.coinId || !form.value) return
 
     setSubmitting(true)
+    // Ask for browser notification permission while we have a user click,
+    // so triggered alerts can pop up even when the tab is in the background.
+    requestNotificationPermission()
     try {
+      // The backend assigns the id; we only send the alert's fields
       await addAlert({
-        ...form,
-        id: Date.now().toString(),
+        coinId: form.coinId,
+        coinSymbol: form.coinSymbol,
+        type: form.type,
         value: Number(form.value),
       })
       setSuccessMessage(`Alert set for ${form.coinSymbol} at ${form.type.includes('price') ? '$' : ''}${form.value}`)
@@ -390,6 +427,7 @@ export default function AlertPanel({ preselectedCoin = null }) {
               key={alert.id} 
               alert={alert} 
               onDelete={removeAlert}
+              onRearm={rearmAlert}
               index={index}
             />
           ))

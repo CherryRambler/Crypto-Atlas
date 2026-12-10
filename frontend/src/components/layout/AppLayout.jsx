@@ -1,7 +1,12 @@
 import { Outlet } from 'react-router-dom'
 import Navbar from './Navbar'
+import AlertToasts from '@/components/shared/AlertToasts'
+import { useAlertNotifications } from '@/hooks/useAlerts'
 
 export default function AppLayout() {
+  // Check alerts on every page so triggered alerts are announced anywhere
+  useAlertNotifications()
+
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-atlas-bg text-atlas-text antialiased">
       {/* Ambient background effects */}
@@ -34,6 +39,8 @@ export default function AppLayout() {
         {/* Optional footer spacing */}
         <div className="h-8" />
       </div>
+
+      <AlertToasts />
     </div>
   )
 }

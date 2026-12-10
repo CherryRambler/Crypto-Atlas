@@ -10,6 +10,45 @@ function cmcHeaders() {
 }
 
 /**
+ * Returns the set of trending coin symbols (upper case) and where they came from.
+ *
+ * Source 1: CoinGecko's free "trending searches" list (most-searched coins in
+ * the last 24 h). CMC's own trending endpoint needs a paid plan.
+ * Source 2 (fallback): coins in `coins` with the highest 24 h volume relative
+ * to their market cap, which is a reasonable "unusual activity" signal.
+ *
+ * @param {Array} coins - normalised market list
+ * @returns {Promise<{ symbols: Set<string>, source: string }>}
+ */
+export async function getTrending(coins) {
+  const CACHE_KEY = 'trending'
+  const cached = cache.get(CACHE_KEY)
+  if (cached) return cached
+
+  let result
+  try {
+    const { data } = await axios.get(`${config.coingecko.baseUrl}/search/trending`, {
+      timeout: config.httpTimeoutMs,
+    })
+    const symbols = new Set(data.coins.map((c) => c.item.symbol.toUpperCase()))
+    result = { symbols, source: 'coingecko' }
+  } catch (error) {
+    console.warn('[trending] CoinGecko failed, using volume/market-cap fallback:', error.message)
+    const top = coins
+      .filter((c) => c.market_cap > 0 && c.volume > 0)
+      .sort((a, b) => b.volume / b.market_cap - a.volume / a.market_cap)
+      .slice(0, 7)
+    result = { symbols: new Set(top.map((c) => c.symbol.toUpperCase())), source: 'volume' }
+    // Retry CoinGecko sooner when we had to fall back
+    cache.set(CACHE_KEY, result, 120)
+    return result
+  }
+
+  cache.set(CACHE_KEY, result, config.cache.trending)
+  return result
+}
+
+/**
  * Fetches the top 100 cryptocurrencies from CoinMarketCap.
  *
  * @returns {Promise<Array>}
@@ -22,6 +61,7 @@ export async function getMarket() {
 
   const { data } = await axios.get(`${baseUrl}/cryptocurrency/listings/latest`, {
     headers: cmcHeaders(),
+    timeout: config.httpTimeoutMs,
     params: {
       start: 1,
       limit: 100,
@@ -45,6 +85,12 @@ export async function getMarket() {
     rank: c.cmc_rank,
   }))
 
+  // Mark trending coins so the dashboard's "Trending" filter has data
+  const trending = await getTrending(normalised)
+  for (const coin of normalised) {
+    coin.trending = trending.symbols.has(coin.symbol.toUpperCase())
+  }
+
   cache.set(CACHE_KEY, normalised, config.cache.market)
   return normalised
 }
@@ -62,6 +108,7 @@ export async function getGlobalStats() {
 
   const { data } = await axios.get(`${baseUrl}/global-metrics/quotes/latest`, {
     headers: cmcHeaders(),
+    timeout: config.httpTimeoutMs,
   })
 
   const g = data.data

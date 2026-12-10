@@ -1,5 +1,7 @@
 import { ENDPOINTS, CACHE_TTL } from '@/constants'
 import { cache } from './cache'
+import { getClientId } from './clientId'
+import { useStatusStore } from '@/store/statusStore'
 import {
   MOCK_COINS,
   MOCK_NEWS,
@@ -14,18 +16,40 @@ function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
+/** Reads the backend's { error } message from a failed response, if any. */
+async function errorFrom(response, fallback) {
+  try {
+    const body = await response.json()
+    if (body?.error) return new Error(body.error)
+  } catch {
+    // not JSON
+  }
+  return new Error(`${fallback} (${response.status})`)
+}
+
 async function apiFetch(url, cacheKey, ttl) {
   if (cacheKey) {
     const cached = cache.get(cacheKey)
     if (cached) return cached
   }
 
-  const response = await fetch(url)
+  const status = useStatusStore.getState()
+  let response
+  try {
+    response = await fetch(url)
+  } catch (err) {
+    status.reportError('Network error')
+    throw new Error('Cannot reach the server. Check your connection.', { cause: err })
+  }
+
   if (!response.ok) {
-    throw new Error(`API error ${response.status}: ${response.statusText}`)
+    // 4xx (e.g. unknown coin) is our request's fault, not the server being down
+    if (response.status >= 500) status.reportError(`HTTP ${response.status}`)
+    throw await errorFrom(response, 'API error')
   }
 
   const data = await response.json()
+  status.reportSuccess()
 
   if (cacheKey && ttl) {
     cache.set(cacheKey, data, ttl)
@@ -102,22 +126,9 @@ export async function fetchInsights(id) {
     return MOCK_INSIGHTS[id] || MOCK_INSIGHTS.default
   }
 
-  const cacheKey = `insights-${id}`
-  const data = await apiFetch(ENDPOINTS.insights(id), cacheKey, CACHE_TTL.insights)
-
-  // Normalize backend insights to match AIInsights.jsx expectations
-  // Backend provides { summary, signals, metrics }
-  // Frontend expects { sentiment, movement, trend, risk }
-  return {
-    sentiment: data.summary?.toLowerCase().includes('bullish')
-      ? 'bullish'
-      : data.summary?.toLowerCase().includes('bearish')
-      ? 'bearish'
-      : 'neutral',
-    movement: data.summary,
-    trend: data.signals?.[0]?.detail || 'No clear trend detected.',
-    risk: 'Market volatility remains a primary risk factor for this asset.',
-  }
+  // The backend now returns { sentiment, movement, trend, risk, riskLevel,
+  // signals, indicators } directly, so no guessing from the summary text.
+  return apiFetch(ENDPOINTS.insights(id), `insights-${id}`, CACHE_TTL.insights)
 }
 
 export async function fetchNews() {
@@ -137,31 +148,46 @@ export async function fetchNews() {
   }))
 }
 
+// ── Alerts ─────────────────────────────────────────────────────────────────
+// Every alerts request carries X-Client-Id so the backend only returns and
+// changes this browser's alerts.
+
+function alertHeaders(extra = {}) {
+  return { 'X-Client-Id': getClientId(), ...extra }
+}
+
 export async function fetchAlerts() {
   if (USE_MOCK) {
     await delay(200)
     return []
   }
 
-  return apiFetch(ENDPOINTS.alerts, null, null)
+  const response = await fetch(ENDPOINTS.alerts, { headers: alertHeaders() })
+  if (!response.ok) throw await errorFrom(response, 'Failed to load alerts')
+  return response.json()
 }
 
 export async function createAlert(alert) {
   if (USE_MOCK) {
     await delay(300)
-    return { ...alert, id: Date.now().toString() }
+    return { ...alert, id: Date.now().toString(), triggered: false }
   }
 
   const response = await fetch(ENDPOINTS.alerts, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: alertHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(alert),
   })
+  if (!response.ok) throw await errorFrom(response, 'Failed to create alert')
+  return response.json()
+}
 
-  if (!response.ok) {
-    throw new Error('Failed to create alert')
-  }
-
+export async function rearmAlert(id) {
+  const response = await fetch(`${ENDPOINTS.alerts}/${id}/rearm`, {
+    method: 'POST',
+    headers: alertHeaders(),
+  })
+  if (!response.ok) throw await errorFrom(response, 'Failed to re-arm alert')
   return response.json()
 }
 
@@ -171,10 +197,10 @@ export async function deleteAlert(id) {
     return { success: true }
   }
 
-  const response = await fetch(`${ENDPOINTS.alerts}/${id}`, { method: 'DELETE' })
-  if (!response.ok) {
-    throw new Error('Failed to delete alert')
-  }
-
+  const response = await fetch(`${ENDPOINTS.alerts}/${id}`, {
+    method: 'DELETE',
+    headers: alertHeaders(),
+  })
+  if (!response.ok) throw await errorFrom(response, 'Failed to delete alert')
   return response.json()
 }

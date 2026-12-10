@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { LayoutDashboard, Bell, Menu, X, Zap, TrendingUp } from 'lucide-react'
+import { LayoutDashboard, Bell, Menu, X, Zap } from 'lucide-react'
 import clsx from 'clsx'
+import LiveBadge from './LiveBadge'
 
 const NAV_LINKS = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -115,14 +116,8 @@ export default function Navbar() {
 
         {/* Right Section */}
         <div className="flex items-center gap-2 sm:gap-3">
-          {/* Live indicator */}
-          <div className="hidden items-center gap-2 rounded-full bg-emerald-500/10 px-3 py-1.5 sm:flex">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-            </span>
-            <span className="text-xs font-semibold text-emerald-500">LIVE</span>
-          </div>
+          {/* Connection indicator: reflects real request results */}
+          <LiveBadge className="hidden sm:flex" />
 
           <div className="h-6 w-px bg-atlas-border/50 hidden sm:block" />
 
@@ -162,14 +157,8 @@ export default function Navbar() {
             ))}
           </div>
           
-          {/* Mobile live indicator */}
-          <div className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-emerald-500/10 py-2">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-            </span>
-            <span className="text-xs font-semibold text-emerald-500">Live Market Data</span>
-          </div>
+          {/* Mobile connection indicator */}
+          <LiveBadge variant="long" className="mt-3 flex justify-center rounded-xl" />
         </nav>
       </div>
     </header>
