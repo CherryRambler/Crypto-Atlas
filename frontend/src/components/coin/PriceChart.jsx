@@ -109,6 +109,14 @@ export default function PriceChart({ chartData = [], timeframe, onTimeframeChang
       <div className="p-4">
         {loading ? (
           <div className="skeleton h-[280px] w-full" />
+        ) : chartData.length < 2 ? (
+          // Both chart sources (Binance, CryptoCompare) had no data for this coin
+          <div className="flex h-[280px] flex-col items-center justify-center border-2 border-dashed border-ink bg-paper text-center">
+            <p className="text-lg font-bold uppercase">Price history unavailable</p>
+            <p className="mt-1 max-w-xs font-mono text-xs">
+              No chart source currently lists this coin. Live price and stats are still shown.
+            </p>
+          </div>
         ) : (
           <ResponsiveContainer width="100%" height={280}>
             <AreaChart data={chartData} margin={{ top: 10, right: 0, left: 0, bottom: 0 }}>

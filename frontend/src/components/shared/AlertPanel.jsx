@@ -11,8 +11,11 @@ import {
   DollarSign,
   CheckCircle2,
   Loader2,
+  BellRing,
+  RotateCcw,
 } from 'lucide-react'
 import { useAlerts } from '@/hooks/useAlerts'
+import { requestNotificationPermission } from '@/store/alertStore'
 import { useMarketStore } from '@/store/marketStore'
 import clsx from 'clsx'
 
@@ -35,7 +38,7 @@ function EmptyAlerts() {
   )
 }
 
-function AlertRow({ alert, onDelete }) {
+function AlertRow({ alert, onDelete, onRearm }) {
   const typeConfig = ALERT_TYPES.find((type) => type.value === alert.type) || ALERT_TYPES[0]
   const TypeIcon = typeConfig.icon
   const isPriceAlert = alert.type.startsWith('price')
@@ -62,7 +65,30 @@ function AlertRow({ alert, onDelete }) {
           {alert.value}
           {isPriceAlert ? '' : '%'}
         </span>
+        {alert.triggered ? (
+          <p className="mt-1 inline-flex flex-wrap items-center gap-1 border-2 border-ink bg-brut-yellow px-1.5 py-0.5 font-mono text-[11px] font-bold uppercase">
+            <BellRing className="h-3 w-3" strokeWidth={2.5} />
+            Triggered
+            {alert.triggeredPrice != null &&
+              ` at $${alert.triggeredPrice.toLocaleString(undefined, { maximumFractionDigits: 6 })}`}
+            {alert.triggeredAt && ` · ${new Date(alert.triggeredAt).toLocaleString()}`}
+          </p>
+        ) : (
+          <p className="mt-1 font-mono text-[11px] font-bold uppercase">Watching</p>
+        )}
       </div>
+
+      {alert.triggered && (
+        <button
+          type="button"
+          onClick={() => onRearm(alert.id)}
+          className="flex h-10 w-10 items-center justify-center border-2 border-ink bg-white hover:bg-ink hover:text-white"
+          aria-label="Watch this alert again"
+          title="Watch again"
+        >
+          <RotateCcw className="h-4 w-4" strokeWidth={2.5} />
+        </button>
+      )}
 
       <button
         type="button"
@@ -94,8 +120,15 @@ function SuccessToast({ message, onClose }) {
 }
 
 export default function AlertPanel({ preselectedCoin = null }) {
-  const { alerts, loading, error, addAlert, removeAlert, clearError } = useAlerts()
+  const { alerts, loading, error, addAlert, removeAlert, rearmAlert, clearError } = useAlerts()
   const coins = useMarketStore((state) => state.coins)
+  const loadMarket = useMarketStore((state) => state.loadMarket)
+
+  // The coin dropdown needs the market list; it is only loaded by the
+  // dashboard, so load it here when the user opens /alerts directly.
+  useEffect(() => {
+    if (coins.length === 0) loadMarket()
+  }, [coins.length, loadMarket])
   const [form, setForm] = useState({
     coinId: preselectedCoin?.id || '',
     coinSymbol: preselectedCoin?.symbol || '',
@@ -120,10 +153,15 @@ export default function AlertPanel({ preselectedCoin = null }) {
     if (!form.coinId || !form.value) return
 
     setSubmitting(true)
+    // Ask for browser notification permission while we have a user click,
+    // so triggered alerts can pop up even when the tab is in the background.
+    requestNotificationPermission()
     try {
+      // The backend assigns the id; we only send the alert's fields
       await addAlert({
-        ...form,
-        id: Date.now().toString(),
+        coinId: form.coinId,
+        coinSymbol: form.coinSymbol,
+        type: form.type,
         value: Number(form.value),
       })
       setSuccessMessage(`Alert set for ${form.coinSymbol} at ${form.type.includes('price') ? '$' : ''}${form.value}`)
@@ -265,7 +303,9 @@ export default function AlertPanel({ preselectedCoin = null }) {
           {alerts.length === 0 ? (
             <EmptyAlerts />
           ) : (
-            alerts.map((alert) => <AlertRow key={alert.id} alert={alert} onDelete={removeAlert} />)
+            alerts.map((alert) => (
+              <AlertRow key={alert.id} alert={alert} onDelete={removeAlert} onRearm={rearmAlert} />
+            ))
           )}
         </div>
       </div>

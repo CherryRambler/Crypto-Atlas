@@ -3,7 +3,8 @@ import { fetchMarket } from '@/services/api'
 
 export const useMarketStore = create((set, get) => ({
   coins: [],
-  loading: false,
+  loading: false,      // true only for the very first load (shows skeleton)
+  refreshing: false,   // true during background polls (table stays visible)
   error: null,
   lastFetched: null,
 
@@ -22,12 +23,26 @@ export const useMarketStore = create((set, get) => ({
   setSearch: (search) => set({ search }),
 
   loadMarket: async () => {
-    set({ loading: true, error: null })
+    const { coins: current, refreshing, loading } = get()
+    if (refreshing || loading) return // a request is already running
+
+    // Only show the skeleton when there is nothing to show yet; later polls
+    // refresh in the background so the table doesn't flash every 30 s.
+    if (current.length === 0) set({ loading: true, error: null })
+    else set({ refreshing: true })
+
     try {
       const coins = await fetchMarket()
-      set({ coins, loading: false, lastFetched: Date.now() })
+      set({ coins, loading: false, refreshing: false, error: null, lastFetched: Date.now() })
     } catch (err) {
-      set({ error: err.message, loading: false })
+      // Keep showing the last good data if we have it; only surface the
+      // error as a full failure when there is nothing on screen.
+      set({
+        loading: false,
+        refreshing: false,
+        error: current.length === 0 ? err.message : null,
+        refreshError: current.length === 0 ? null : err.message,
+      })
     }
   },
 

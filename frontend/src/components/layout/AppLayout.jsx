@@ -1,7 +1,12 @@
 import { Outlet } from 'react-router-dom'
 import Navbar from './Navbar'
+import AlertToasts from '@/components/shared/AlertToasts'
+import { useAlertNotifications } from '@/hooks/useAlerts'
 
 export default function AppLayout() {
+  // Check alerts on every page so triggered alerts are announced anywhere
+  useAlertNotifications()
+
   return (
     <div className="flex min-h-screen flex-col bg-paper font-body text-ink antialiased">
       <Navbar />
@@ -18,6 +23,8 @@ export default function AppLayout() {
           <span>Not financial advice. DYOR.</span>
         </div>
       </footer>
+
+      <AlertToasts />
     </div>
   )
 }

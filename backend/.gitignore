@@ -2,3 +2,6 @@ node_modules/
 .env
 coverage/
 *.log
+
+# Saved alerts (runtime data)
+data/

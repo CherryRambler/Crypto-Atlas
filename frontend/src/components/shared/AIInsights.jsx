@@ -56,10 +56,58 @@ function InsightBlock({ title, content, icon: Icon }) {
   )
 }
 
+function fmtUsd(v) {
+  if (v == null) return '--'
+  return `$${v.toLocaleString(undefined, { maximumSignificantDigits: 6 })}`
+}
+
+/** RSI, moving averages and volatility computed by the backend. */
+function IndicatorGrid({ insights }) {
+  const { indicators, riskLevel, score } = insights
+  const rsiValue = indicators.rsi14
+  const items = [
+    {
+      label: 'RSI (14)',
+      value: rsiValue == null ? '--' : rsiValue.toFixed(0),
+      hint: rsiValue == null ? '' : rsiValue >= 70 ? 'Overbought' : rsiValue <= 30 ? 'Oversold' : 'Neutral',
+    },
+    { label: '20-day avg', value: fmtUsd(indicators.sma20) },
+    { label: '50-day avg', value: fmtUsd(indicators.sma50) },
+    {
+      label: 'Volatility 30d',
+      value: indicators.volatility30d == null ? '--' : `${indicators.volatility30d.toFixed(0)}%`,
+      hint: riskLevel && riskLevel !== 'unknown' ? `${riskLevel} risk` : '',
+    },
+  ]
+
+  return (
+    <div className="border-t-2 border-ink pt-4">
+      <div className="mb-2 flex items-center justify-between font-mono text-xs font-bold uppercase">
+        <span>Key indicators</span>
+        {typeof score === 'number' && (
+          <span>
+            Score {score >= 0 ? '+' : ''}
+            {score}
+          </span>
+        )}
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        {items.map((item) => (
+          <div key={item.label} className="border-2 border-ink bg-white px-3 py-2">
+            <p className="font-mono text-[11px] font-bold uppercase">{item.label}</p>
+            <p className="font-mono text-base font-bold">{item.value}</p>
+            {item.hint && <p className="font-mono text-[10px] uppercase">{item.hint}</p>}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 function Header({ children }) {
   return (
     <div className="mb-4 flex items-center justify-between gap-3">
-      <span className="font-mono text-sm font-bold">AI SAYS ↓</span>
+      <span className="font-mono text-sm font-bold">SIGNALS SAY ↓</span>
       {children}
     </div>
   )
@@ -84,7 +132,7 @@ export default function AIInsights({ insights, loading, coinName }) {
           <Brain className="h-7 w-7" strokeWidth={2.5} />
         </div>
         <h3 className="mb-1 text-lg font-bold uppercase">No insights yet</h3>
-        <p className="font-mono text-xs">AI analysis is being generated for {coinName}.</p>
+        <p className="font-mono text-xs">Analysis for {coinName} isn&apos;t available right now.</p>
       </section>
     )
   }
@@ -103,10 +151,11 @@ export default function AIInsights({ insights, loading, coinName }) {
         )}
         {insights.trend && <InsightBlock title="Trend summary" content={insights.trend} icon={TrendingUp} />}
         {insights.risk && <InsightBlock title="Risk check" content={insights.risk} icon={AlertTriangle} />}
+        {insights.indicators && <IndicatorGrid insights={insights} />}
       </div>
 
       <p className="mt-5 border-2 border-ink bg-white px-3 py-2 font-mono text-[11px] leading-relaxed">
-        AI-generated. Not financial advice. Always DYOR.
+        Automated, rule-based analysis. Not financial advice. Always DYOR.
       </p>
     </section>
   )

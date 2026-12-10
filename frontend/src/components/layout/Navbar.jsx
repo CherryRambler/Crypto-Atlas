@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { LayoutDashboard, Bell, Menu, X } from 'lucide-react'
 import clsx from 'clsx'
+import LiveBadge from './LiveBadge'
 
 const NAV_LINKS = [
   { to: '/', label: 'Markets', icon: LayoutDashboard },
@@ -28,18 +29,6 @@ function NavLink({ link, isActive, onClick, block = false }) {
       <Icon className="h-4 w-4" strokeWidth={2.5} />
       {link.label}
     </Link>
-  )
-}
-
-function LiveBadge() {
-  return (
-    <span className="flex items-center gap-2 border-3 border-ink bg-brut-mint px-3 py-1.5 font-mono text-xs font-bold">
-      <span className="relative flex h-2.5 w-2.5">
-        <span className="absolute inline-flex h-full w-full animate-ping bg-ink opacity-60" />
-        <span className="relative inline-flex h-2.5 w-2.5 bg-ink" />
-      </span>
-      LIVE
-    </span>
   )
 }
 

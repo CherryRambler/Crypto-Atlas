@@ -12,8 +12,30 @@ const config = {
   },
 
   binance: {
-    baseUrl: 'https://api.binance.com/api/v3',
+    baseUrl: process.env.BINANCE_BASE_URL || 'https://api.binance.com/api/v3',
   },
+
+  // Free fallback for charts when Binance is unreachable (it blocks US servers)
+  // or does not list the pair. An API key is optional but raises the rate limit.
+  cryptocompareCharts: {
+    baseUrl: 'https://min-api.cryptocompare.com/data/v2',
+  },
+
+  // Used only for the "trending" list (free, no key)
+  coingecko: {
+    baseUrl: process.env.COINGECKO_BASE_URL || 'https://api.coingecko.com/api/v3',
+  },
+
+  alerts: {
+    // JSON file the alerts are saved to, so they survive restarts
+    storeFile: process.env.ALERTS_FILE || 'data/alerts.json',
+    // How often the backend compares alerts against live prices (ms)
+    checkIntervalMs: parseInt(process.env.ALERT_CHECK_INTERVAL_MS || '60000', 10),
+    maxPerClient: 50,
+  },
+
+  // Network timeout for every upstream request (ms)
+  httpTimeoutMs: 10_000,
 
   cryptocompare: {
     apiKey: process.env.CRYPTOCOMPARE_API_KEY || '',
@@ -33,6 +55,8 @@ const config = {
     news: 10 * 60,
     sentiment: 60 * 60, // 1 hour
     global: 10 * 60,    // 10 mins
+    chart: 5 * 60,
+    trending: 10 * 60,
   },
 
   alternativeMe: {

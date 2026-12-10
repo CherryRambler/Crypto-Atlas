@@ -24,8 +24,9 @@ export default function AlertsPage() {
             How alerts work
           </div>
           <p className="font-medium leading-relaxed">
-            Alerts are synchronized with our backend server. You will receive notifications via the
-            dashboard when your target conditions are met.
+            Alerts are saved on our server and checked against live prices every minute, even when
+            this page is closed. When one triggers you get a pop-up in the app and, if you allow it, a
+            browser notification. Alerts belong to this browser only.
           </p>
         </aside>
       </div>
